@@ -126,6 +126,7 @@ Part of the Matchday plan. The **Post to Facebook** GitHub Action (`.github/work
 - **Fixture reminders:** every Friday at ~5pm it posts "This weekend's fixtures" from `content/fixtures.json` (skipped if there are none).
 - Everything posted is recorded in `content/facebook-log.json`, so nothing is posted twice. Delete an entry there to post it again.
 - Either part can be switched off in *Club settings → Club details → Facebook posting*.
+- **Status: switched off until the site launches.** The secrets are in GitHub, but `facebookPosting.news` and `facebookPosting.fixtureReminders` are `false` in `content/club.json`, so nothing posts. See *Facebook launch steps* below.
 - Until the two secrets below exist it runs as a dry run and shows in the Action log what it *would* post.
 - Preview locally: `node scripts/post-to-facebook.mjs news --dry-run` (or `fixtures`).
 
@@ -141,8 +142,20 @@ Part of the Matchday plan. The **Post to Facebook** GitHub Action (`.github/work
    token (*Access Token Debugger → Extend Access Token*).
 4. Call `GET /me/accounts` with the long-lived token. Copy the club page's `id` and `access_token` – a Page token made from a
    long-lived user token doesn't expire.
+   If `/me/accounts` comes back empty, the Page wasn't granted to the token. Check the token in the Access Token Debugger: *Granular Scopes*
+   should list the Page and its ID (this is the real Page ID – not the profile number in `facebook.com/<number>` links). If it doesn't, remove the app in
+   Facebook → *Settings → Business integrations*, generate the token again and tick the Page. Then `GET /<page id>?fields=name,access_token` also returns the Page token.
 5. In GitHub, *Settings → Secrets and variables → Actions*, add `FB_PAGE_ID` and `FB_PAGE_TOKEN`.
 6. Test: *Actions → Post to Facebook → Run workflow* → `fixtures`.
+
+**Facebook launch steps (when the website goes live):**
+
+1. The Meta app is **Live**, and `FB_PAGE_ID` / `FB_PAGE_TOKEN` exist in GitHub → *Settings → Secrets and variables → Actions*. (Done once; nothing to repeat.)
+2. In `/admin/` → *Club settings → Club details → Facebook posting*, tick **both** options and publish (this sets `news` and `fixtureReminders` to `true`).
+3. Check which news articles would post: only articles ticked **Also post on Facebook** and dated in the last 2 weeks do, and sample articles never do. Untick the box on any you don't want shared.
+4. Delete the PRE-LAUNCH block in `public/_headers` so the site and its links can be found.
+5. Test: *Actions → Post to Facebook → Run workflow* → `fixtures`. The log should say it posted, or "No fixtures this weekend – nothing to post". It should not say "dry run".
+6. To pause posting again, untick the same two options in `/admin/`.
 
 The Page token stops working if the maintainer's Facebook password changes or their Page access is removed – repeat steps 3–5.
 The API version defaults to v27.0; override with an `FB_GRAPH_VERSION` secret/variable if Meta retires it.

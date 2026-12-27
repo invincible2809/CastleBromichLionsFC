@@ -127,8 +127,8 @@
   },
   "heroPhotos": [],
   "facebookPosting": {
-    "news": true,
-    "fixtureReminders": true
+    "news": false,
+    "fixtureReminders": false
   },
   "email": "secretary@castlebromwichlionsfc.co.uk",
   "description": "Castle Bromwich Lions Football Club with multiple youth teams playing in the CWYFL.",
